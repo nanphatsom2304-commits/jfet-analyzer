@@ -172,4 +172,18 @@ exit: 2   (stdout ว่าง ไม่มี PNG)
 - A2 ตรวจว่า Bisection ใช้ช่วงค้นหา `[0, min(I_DSS, |V_P|/R_S)]` ทำให้ไม่เลือก/ไม่ตัดรากที่อยู่
   นอกช่วง V_P ≤ V_GS ≤ 0 (เคสนี้ถ้าใช้เงื่อนไข sign change ของปลาย `[0, I_DSS]` จะถูก reject ผิด)
 - A3 ตรวจว่าค่าที่เป็นตัวเลขจำกัดแต่ล้นตอนคูณ 1000 (kΩ → Ω) ถูกจับก่อนคำนวณ — ไม่มี traceback
-- unit tests 43 ตัวครอบ J1–J6 + A1–A3 ซ้ำได้ด้วย `py -m unittest discover -s tests -t . -v`
+- unit tests 60 ตัว (model/CLI 44 + Web UI 16) ครอบ J1–J6 + A1–A3 ซ้ำได้ด้วย
+  `py -m unittest discover -s tests -t . -v`
+
+## หลักฐานหน้าเว็บ (Web UI) — J1–J6
+
+ภาพหน้าจอจากการรัน `py app.py` แล้วกรอกค่าบน `http://127.0.0.1:5000/` (ผลตรงกับตารางด้านบน):
+
+| เคส | ผลบนหน้าเว็บ | ภาพ |
+|---|---|---|
+| J1 | VGS = 0 → ID = 8.000 mA, Region Saturation | `outputs/screenshots/J1.png` |
+| J2 | VGS = −4 → ID = 0.000 mA, Region Cutoff | `outputs/screenshots/J2.png` |
+| J3 | VGS = −2 → ID = 2.000 mA, Region Saturation | `outputs/screenshots/J3.png` |
+| J4 | IDQ 2.000 mA, VGSQ −2.000 V, VDSQ 9.000 V, `9.000 V ≥ 2.000 V PASS` | `outputs/screenshots/J4.png` |
+| J5 | VDD = 6 → VDSQ 0.000 V, `0.000 V ≥ 2.000 V FAIL` + WARNING | `outputs/screenshots/J5.png` |
+| J6 | VP = 4 → error `VP ต้องน้อยกว่า 0 V สำหรับ N-channel JFET` | `outputs/screenshots/J6.png` |
