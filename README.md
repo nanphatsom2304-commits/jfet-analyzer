@@ -17,10 +17,11 @@ Shockley, หา **Q-point ของวงจร Self-Bias** ด้วยวิ�
 ## ติดตั้ง
 
 ```bash
-py -m pip install matplotlib
+py -m pip install -r requirements.txt
 ```
 
-ต้องใช้ Python 3.10 ขึ้นไป (ทดสอบบน 3.15.2) และใช้เฉพาะ Standard Library + matplotlib
+ต้องใช้ Python 3.10 ขึ้นไป (ทดสอบบน 3.15.2) — แกนคำนวณ/CLI ใช้ Standard Library + matplotlib
+ส่วนหน้าเว็บ (ไม่บังคับ) ใช้ Flask (`app.py`)
 
 > ถ้า `python` ในเครื่องเป็น Microsoft Store alias ให้ใช้ `py` แทนในทุกคำสั่งด้านล่าง
 
@@ -87,22 +88,65 @@ Plot saved: outputs/transfer_curve.png
   `WARNING` ว่า **ตัวเลขนั้นไม่ใช่ Q-point ที่เชื่อถือได้**
 - `V_DS ≤ 0` → เตือนเพิ่มอีกข้อว่าวงจรจ่ายกระแสที่คำนวณได้ไม่พอ
 
+## หน้าเว็บ (Web UI)
+
+หน้าเว็บ Flask สำหรับกรอกค่า **IDSS, VP, VGS, VDD, RD, RS** แล้วแสดงผล Input/Output
+ตาราง Transfer Point, Q-point, Saturation check, Warning และ **กราฟ Transfer Curve**
+(วาดฝั่งเซิร์ฟเวอร์ด้วย matplotlib ตัวเดียวกับ CLI — ไม่มี CDN ใช้งานออฟไลน์ได้)
+
+```bash
+py app.py
+```
+
+แล้วเปิดเบราว์เซอร์ที่ `http://127.0.0.1:5000/` กรอกค่าแล้วกด **คำนวณ / Calculate**
+
+| Method | Path | หน้าที่ |
+|---|---|---|
+| GET | `/` | หน้าเว็บ (ฟอร์ม + ผลลัพธ์ + กราฟ) |
+| POST | `/calculate` | รับฟอร์ม (mA / kΩ / V) → JSON ผลลัพธ์ + `warnings` + `plot_url` |
+| GET | `/plot.png?idss=8&vp=-4&vgs=-2&vdd=15&rd=2&rs=1` | กราฟ Transfer Curve เป็น PNG (จุด Q + จุด VGS ที่ตรวจ) |
+
+- validation เดียวกับ CLI (`src/`): หน่วย mA / kΩ / V, V_P < 0, V_GS > 0 ถูกปฏิเสธ,
+ค่าล้นตอนแปลงหน่วยถูกจับก่อนคำนวณ, J5 ได้ `WARNING` (ไม่ false success)
+ส่วนนี้เป็น presentation layer เพิ่มเติมหลังส่ง CLI — ไม่เปลี่ยน contract ของแกนคำนวณ
+
+### ภาพหน้าจอ J1–J6 (รันจากหน้าเว็บ)
+
+| เคส | สิ่งที่เห็นบนหน้าเว็บ | ภาพ |
+|---|---|---|
+| J1 | VGS = 0 → ID = 8.000 mA (Saturation), Q-point 2.000 mA / −2.000 V / 9.000 V | [J1](outputs/screenshots/J1.png) |
+| J2 | VGS = −4 V → ID = 0.000 mA (Cutoff) | [J2](outputs/screenshots/J2.png) |
+| J3 | VGS = −2 V → ID = 2.000 mA (Saturation) | [J3](outputs/screenshots/J3.png) |
+| J4 | Q-point 2.000 mA / −2.000 V / 9.000 V, `9.000 V ≥ 2.000 V PASS` | [J4](outputs/screenshots/J4.png) |
+| J5 | VDD = 6 V → `0.000 V ≥ 2.000 V FAIL`, badge ไม่อยู่ใน Saturation + WARNING | [J5](outputs/screenshots/J5.png) |
+| J6 | VP = 4 V → ฟอร์มขึ้น error `VP ต้องน้อยกว่า 0 V สำหรับ N-channel JFET` (ไม่คำนวณ) | [J6](outputs/screenshots/J6.png) |
+
 ## โครงสร้างไฟล์
 
 ```
 jfet-analyzer/
+├── app.py              # Flask Web UI (presentation layer)
+├── requirements.txt    # Flask + matplotlib
+├── templates/index.html
+├── static/
+│   ├── app.js          # fetch /calculate + แสดงตาราง/กราฟ (vanilla JS)
+│   └── style.css
 ├── src/
 │   ├── units.py        # แปลง mA<->A, kOhm<->Ohm + จัดรูปแบบตัวเลข
 │   ├── jfet_model.py   # Shockley current + จุดกราฟ Transfer
 │   ├── self_bias.py    # Bisection หา Q-point + ตรวจ Saturation
-│   ├── plot.py         # วาดกราฟเป็น PNG (Agg backend)
+│   ├── plot.py         # วาดกราฟเป็น PNG (Agg backend) + คืน PNG bytes
 │   └── cli.py          # argparse + validation + แสดงผล
-├── tests/test_jfet.py  # 44 tests (unittest)
+├── tests/
+│   ├── test_jfet.py    # 44 tests (unittest) — model/CLI
+│   └── test_web.py     # 16 tests (unittest) — Flask test client
 ├── docs/
 │   ├── ideas.md        # Before AI + AI Review
 │   ├── design.md       # Requirements, contract, data flow
 │   └── validation.md   # J1–J6: Input -> Expected -> Observed -> PASS/FAIL
-└── outputs/transfer_curve.png
+└── outputs/
+    ├── transfer_curve.png
+    └── screenshots/    # J1.png – J6.png (หน้าเว็บ)
 ```
 
 ## รัน test
@@ -111,7 +155,7 @@ jfet-analyzer/
 py -m unittest discover -s tests -t . -v
 ```
 
-ผลที่คาดหวัง: `Ran 44 tests ... OK`
+ผลที่คาดหวัง: `Ran 60 tests ... OK` (model/CLI 44 + Web UI 16)
 
 ## เอกสารประกอบ
 
