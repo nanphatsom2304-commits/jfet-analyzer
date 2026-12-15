@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JFET Self-Bias Analyzer — ENG29 2121</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>N-Channel JFET Transfer &amp; Self-Bias</h1>
+    <p>Shockley Model · Self-Bias Q-Point · Transfer Curve — หน่วย mA / kΩ / V</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="input-heading">
+      <h2 id="input-heading">ค่าอุปกรณ์</h2>
+      <form id="jfet-form" method="post" action="/calculate" novalidate>
+        <div class="field">
+          <label for="idss">IDSS (mA)</label>
+          <input id="idss" name="idss" type="number" step="any" min="0"
+                 inputmode="decimal" placeholder="เช่น 8" required>
+        </div>
+
+        <div class="field">
+          <label for="vp">VP (V) — ต้องน้อยกว่า 0</label>
+          <input id="vp" name="vp" type="number" step="any"
+                 inputmode="decimal" placeholder="เช่น -4" required>
+        </div>
+
+        <div class="field">
+          <label for="vgs">VGS (V) — ไม่บังคับ (จุด Transfer)</label>
+          <input id="vgs" name="vgs" type="number" step="any"
+                 inputmode="decimal" placeholder="VP ≤ VGS ≤ 0 เช่น 0">
+        </div>
+
+        <div class="field">
+          <label for="vdd">VDD (V)</label>
+          <input id="vdd" name="vdd" type="number" step="any" min="0"
+                 inputmode="decimal" placeholder="เช่น 15" required>
+        </div>
+
+        <div class="field">
+          <label for="rd">RD (kΩ)</label>
+          <input id="rd" name="rd" type="number" step="any" min="0"
+                 inputmode="decimal" placeholder="เช่น 2" required>
+        </div>
+
+        <div class="field">
+          <label for="rs">RS (kΩ)</label>
+          <input id="rs" name="rs" type="number" step="any" min="0"
+                 inputmode="decimal" placeholder="เช่น 1" required>
+        </div>
+
+        <p class="hint">หน่วยทั้งระบบ: กระแส mA · ความต้านทาน kΩ · แรงดัน V</p>
+        <p id="form-errors" class="form-errors" role="alert" hidden></p>
+        <button id="submit-btn" type="submit" class="primary">คำนวณ / Calculate</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="result-heading">
+      <h2 id="result-heading">ผลลัพธ์</h2>
+      <p id="results-placeholder" class="placeholder">
+        กรอกค่าอุปกรณ์แล้วกด “คำนวณ / Calculate”
+      </p>
+      <div id="results" hidden>
+        <p id="result-badge" class="badge"></p>
+        <div id="warnings" class="warnings" hidden></div>
+        <div id="result-tables"></div>
+        <figure id="plot-figure" class="plot" hidden>
+          <img id="transfer-plot" alt="กราฟ Transfer Characteristic: ID (mA) เทียบ VGS (V)">
+          <figcaption id="plot-caption">
+            กราฟ Transfer Curve (ID ในหน่วย mA เทียบ VGS ในหน่วย V)
+            — จุดสีแดงคือ Q-point, เครื่องหมาย × คือ VGS ที่ตรวจ
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <p class="noscript">หน้านี้ต้องเปิดใช้งาน JavaScript เพื่อส่งค่ามาคำนวณและแสดงผล</p>
+  </noscript>
+</body>
+</html>
