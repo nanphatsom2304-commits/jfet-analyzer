@@ -3,78 +3,158 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JFET Self-Bias Analyzer — ENG29 2121</title>
+  <title>FET Bias &amp; Q-Point Analyzer — ENG29 2121</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <h1>N-Channel JFET Transfer &amp; Self-Bias</h1>
-    <p>Shockley Model · Self-Bias Q-Point · Transfer Curve — หน่วย mA / kΩ / V</p>
+    <h1>FET Bias &amp; Q-Point Analyzer</h1>
+    <p>JFET · d-MOSFET · e-MOSFET — EE01–EE09 · Transfer Curve + Bias Line · Drain Load Line · หน่วย mA / kΩ / V (K ใน mA/V²)</p>
   </header>
 
   <main class="layout">
     <section class="panel" aria-labelledby="input-heading">
-      <h2 id="input-heading">ค่าอุปกรณ์</h2>
-      <form id="jfet-form" method="post" action="/calculate" novalidate>
+      <h2 id="input-heading">ค่าอุปกรณ์และวงจรไบอัส</h2>
+      <form id="analyzer-form" method="post" action="/api/analyze" novalidate>
         <div class="field">
+          <label for="device">ชนิด FET (Device)</label>
+          <select id="device" name="device">
+            <option value="jfet" selected>JFET — N-Channel (Shockley)</option>
+            <option value="dmos">d-MOSFET — N-Channel Depletion (Shockley)</option>
+            <option value="emos">e-MOSFET — N-Channel Enhancement (Square-law)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bias">วงจรไบอัส (Bias)</label>
+          <select id="bias" name="bias">
+            <option value="fixed">Fixed Bias</option>
+            <option value="self" selected>Self-Bias</option>
+            <option value="divider">Voltage-Divider Bias</option>
+            <option value="feedback">Drain-to-Gate Feedback Bias (e-MOSFET)</option>
+          </select>
+        </div>
+
+        <h3 class="field-group-title">พารามิเตอร์อุปกรณ์</h3>
+
+        <div class="field" id="field-idss">
           <label for="idss">IDSS (mA)</label>
           <input id="idss" name="idss" type="number" step="any" min="0"
-                 inputmode="decimal" placeholder="เช่น 8" required>
+                 inputmode="decimal" value="8" placeholder="เช่น 8">
         </div>
 
-        <div class="field">
+        <div class="field" id="field-vp">
           <label for="vp">VP (V) — ต้องน้อยกว่า 0</label>
           <input id="vp" name="vp" type="number" step="any"
-                 inputmode="decimal" placeholder="เช่น -4" required>
+                 inputmode="decimal" value="-4" placeholder="เช่น -4">
         </div>
 
-        <div class="field">
-          <label for="vgs">VGS (V) — ไม่บังคับ (จุด Transfer)</label>
-          <input id="vgs" name="vgs" type="number" step="any"
-                 inputmode="decimal" placeholder="VP ≤ VGS ≤ 0 เช่น 0">
+        <div class="field" id="field-vt" hidden>
+          <label for="vt">VT (V) — ต้องมากกว่า 0</label>
+          <input id="vt" name="vt" type="number" step="any" min="0"
+                 inputmode="decimal" value="2" placeholder="เช่น 2">
         </div>
 
-        <div class="field">
+        <div class="field" id="field-k" hidden>
+          <label for="k">K (mA/V²) — ต้องมากกว่า 0</label>
+          <input id="k" name="k" type="number" step="any" min="0"
+                 inputmode="decimal" value="1" placeholder="เช่น 1">
+        </div>
+
+        <h3 class="field-group-title">พารามิเตอร์วงจร</h3>
+
+        <div class="field" id="field-vdd">
           <label for="vdd">VDD (V)</label>
           <input id="vdd" name="vdd" type="number" step="any" min="0"
-                 inputmode="decimal" placeholder="เช่น 15" required>
+                 inputmode="decimal" value="15" placeholder="เช่น 15">
         </div>
 
-        <div class="field">
+        <div class="field" id="field-rd">
           <label for="rd">RD (kΩ)</label>
           <input id="rd" name="rd" type="number" step="any" min="0"
-                 inputmode="decimal" placeholder="เช่น 2" required>
+                 inputmode="decimal" value="2" placeholder="เช่น 2">
         </div>
 
-        <div class="field">
+        <div class="field" id="field-rs">
           <label for="rs">RS (kΩ)</label>
           <input id="rs" name="rs" type="number" step="any" min="0"
-                 inputmode="decimal" placeholder="เช่น 1" required>
+                 inputmode="decimal" value="1" placeholder="เช่น 1">
         </div>
 
-        <p class="hint">หน่วยทั้งระบบ: กระแส mA · ความต้านทาน kΩ · แรงดัน V</p>
+        <div class="field" id="field-vg" hidden>
+          <label for="vg">VG (V) — เทียบ GND</label>
+          <input id="vg" name="vg" type="number" step="any"
+                 inputmode="decimal" value="-2" placeholder="เช่น -2">
+        </div>
+
+        <div class="field" id="field-r1" hidden>
+          <label for="r1">R1 (kΩ) — ต่อจาก VDD ไป Gate</label>
+          <input id="r1" name="r1" type="number" step="any" min="0"
+                 inputmode="decimal" value="400" placeholder="เช่น 400">
+        </div>
+
+        <div class="field" id="field-r2" hidden>
+          <label for="r2">R2 (kΩ) — ต่อจาก Gate ไป GND</label>
+          <input id="r2" name="r2" type="number" step="any" min="0"
+                 inputmode="decimal" value="100" placeholder="เช่น 100">
+        </div>
+
+        <div class="field" id="field-rg">
+          <label for="rg">RG (kΩ) — ไม่มีผลต่อ DC อุดมคติ (IG ≈ 0)</label>
+          <input id="rg" name="rg" type="number" step="any" min="0"
+                 inputmode="decimal" value="1000" placeholder="เช่น 1000">
+        </div>
+
+        <p class="hint">แรงดันอ้างอิง GND: VGS = VG − VS, VDS = VD − VS · กระแส mA · ความต้านทาน kΩ · แรงดัน V · K ใน mA/V²</p>
         <p id="form-errors" class="form-errors" role="alert" hidden></p>
-        <button id="submit-btn" type="submit" class="primary">คำนวณ / Calculate</button>
+        <div class="actions">
+          <button id="submit-btn" type="submit" class="primary">คำนวณ / Calculate</button>
+          <button id="load-preset" type="button" class="secondary">โหลดค่าตัวอย่าง EE02</button>
+        </div>
       </form>
     </section>
 
     <section class="panel" aria-labelledby="result-heading">
-      <h2 id="result-heading">ผลลัพธ์</h2>
+      <div class="result-head">
+        <h2 id="result-heading">ผลลัพธ์</h2>
+        <span id="result-case" class="case-chip" hidden></span>
+      </div>
       <p id="results-placeholder" class="placeholder">
         กรอกค่าอุปกรณ์แล้วกด “คำนวณ / Calculate”
       </p>
       <div id="results" hidden>
         <p id="result-badge" class="badge"></p>
-        <div id="warnings" class="warnings" hidden></div>
+        <div id="warnings" class="warnings" role="status" hidden></div>
         <div id="result-tables"></div>
-        <figure id="plot-figure" class="plot" hidden>
-          <img id="transfer-plot" alt="กราฟ Transfer Characteristic: ID (mA) เทียบ VGS (V)">
-          <figcaption id="plot-caption">
-            กราฟ Transfer Curve (ID ในหน่วย mA เทียบ VGS ในหน่วย V)
-            — จุดสีแดงคือ Q-point, เครื่องหมาย × คือ VGS ที่ตรวจ
+
+        <figure class="schematic" aria-labelledby="schematic-caption">
+          <img id="schematic" alt="วงจร FET ตามชนิดและรูปแบบไบอัสที่เลือก">
+          <figcaption id="schematic-caption">
+            วงจรตามชนิด FET และรูปแบบไบอัส — ค่าที่แสดงตรงกับพารามิเตอร์ปัจจุบัน
           </figcaption>
         </figure>
+
+        <section class="explanation" aria-labelledby="explanation-heading">
+          <h3 id="explanation-heading">คำอธิบายสมการและการแทนค่า</h3>
+          <div id="explanation"></div>
+        </section>
+
+        <div class="plots-grid">
+          <figure class="plot" aria-labelledby="transfer-caption">
+            <img id="transfer-plot" alt="กราฟ Transfer Characteristic กับ Bias Line และจุด Q">
+            <figcaption id="transfer-caption">
+              Transfer Curve + Bias Line บนแกน VGS (V) – ID (mA) — จุดตัดคือ Q-point
+            </figcaption>
+          </figure>
+          <figure class="plot" aria-labelledby="loadline-caption">
+            <img id="loadline-plot" alt="กราฟ DC Drain Load Line และจุด Q">
+            <figcaption id="loadline-caption">
+              DC Drain Load Line บนแกน VDS (V) – ID (mA) — จุด Q อยู่บนเส้นโหลด
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   </main>

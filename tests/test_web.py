@@ -19,15 +19,16 @@ class WebPageTest(unittest.TestCase):
     def setUp(self) -> None:
         self.client = app.test_client()
 
-    def test_index_renders_form_and_links(self) -> None:
+    def test_index_renders_lab06_form_and_links(self) -> None:
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         html = response.get_data(as_text=True)
         self.assertIn('lang="th"', html)
-        self.assertIn('id="jfet-form"', html)
+        self.assertIn('id="analyzer-form"', html)
+        self.assertIn('name="device"', html)
+        self.assertIn('name="bias"', html)
         self.assertIn('name="idss"', html)
         self.assertIn('name="vp"', html)
-        self.assertIn('name="vgs"', html)
         self.assertIn('name="vdd"', html)
         self.assertIn('name="rd"', html)
         self.assertIn('name="rs"', html)

@@ -10,8 +10,11 @@ import urllib.parse
 
 from flask import Flask, Response, jsonify, render_template, request
 
+from src.fet_analysis import InputError, analyze
+from src.fet_plot import loadline_png_bytes, transfer_bias_png_bytes
 from src.jfet_model import classify, shockley_current, transfer_curve
 from src.plot import transfer_png_bytes
+from src.schematic import build_schematic_svg
 from src.self_bias import solve_self_bias
 from src.units import kohm_to_ohm, ma_to_a
 
@@ -206,6 +209,107 @@ def plot_png():
         hand_point=analysis["hand_point"],
     )
     return Response(png, mimetype="image/png")
+
+
+# --- Lab 06: FET Bias & Q-Point Analyzer API -------------------------------
+
+_ANALYSIS_QUERY_FIELDS = (
+    ("vdd_v", "vdd"),
+    ("rd_kohm", "rd"),
+    ("rs_kohm", "rs"),
+    ("vg_v", "vg"),
+    ("r1_kohm", "r1"),
+    ("r2_kohm", "r2"),
+    ("rg_kohm", "rg"),
+    ("idss_ma", "idss"),
+    ("vp_v", "vp"),
+    ("vt_v", "vt"),
+    ("k_ma_per_v2", "k"),
+)
+
+
+def _analysis_query(inputs: dict) -> str:
+    params: list[tuple[str, str]] = [
+        ("device", str(inputs["device"])),
+        ("bias", str(inputs["bias"])),
+    ]
+    for key, name in _ANALYSIS_QUERY_FIELDS:
+        value = inputs.get(key)
+        if value is not None:
+            params.append((name, str(value)))
+    return urllib.parse.urlencode(params)
+
+
+def _analysis_asset_urls(inputs: dict) -> dict:
+    query = _analysis_query(inputs)
+    return {
+        "transfer": f"/plot_transfer.png?{query}",
+        "loadline": f"/plot_loadline.png?{query}",
+        "schematic": f"/schematic.svg?{query}",
+    }
+
+
+def _analysis_error_response(errors: dict[str, str]) -> tuple[Response, int]:
+    message = errors["result"] if "result" in errors else "กรุณาตรวจสอบค่าที่ป้อน"
+    return _error_response(errors, message)
+
+
+def _analysis_request_payload() -> dict:
+    if request.is_json:
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            raise InputError({"request": "JSON body ต้องเป็น object"})
+        return payload
+    return request.form.to_dict(flat=True)
+
+
+def _analysis_plain_error(exc: InputError) -> Response:
+    message = next(iter(exc.errors.values()), "กรุณาตรวจสอบค่าที่ป้อน")
+    return Response(message, status=400, mimetype="text/plain")
+
+
+@app.post("/api/analyze")
+def api_analyze():
+    try:
+        payload = _analysis_request_payload()
+        data = analyze(payload)
+    except InputError as exc:
+        return _analysis_error_response(exc.errors)
+    data = dict(data)
+    urls = _analysis_asset_urls(data["inputs"])
+    data["plot_urls"] = {
+        "transfer": urls["transfer"],
+        "loadline": urls["loadline"],
+    }
+    data["schematic_url"] = urls["schematic"]
+    return jsonify({"ok": True, "data": data})
+
+
+@app.get("/plot_transfer.png")
+def plot_transfer_png():
+    try:
+        data = analyze(request.args)
+    except InputError as exc:
+        return _analysis_plain_error(exc)
+    return Response(transfer_bias_png_bytes(data), mimetype="image/png")
+
+
+@app.get("/plot_loadline.png")
+def plot_loadline_png():
+    try:
+        data = analyze(request.args)
+    except InputError as exc:
+        return _analysis_plain_error(exc)
+    return Response(loadline_png_bytes(data), mimetype="image/png")
+
+
+@app.get("/schematic.svg")
+def schematic_svg():
+    try:
+        data = analyze(request.args)
+    except InputError as exc:
+        return _analysis_plain_error(exc)
+    return Response(build_schematic_svg(data), mimetype="image/svg+xml")
 
 
 if __name__ == "__main__":
