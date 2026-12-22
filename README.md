@@ -1,5 +1,6 @@
 # jfet-analyzer
 
+**เว็บแอป (รันบนเครื่อง):** <http://127.0.0.1:5000/> — เปิดหลังรัน `py app.py`
 **Repository:** <https://github.com/nanphatsom2304-commits/jfet-analyzer>
 
 เครื่องมือ Python + Flask สำหรับวิเคราะห์ **DC Q-point ของ N-channel FET 3 ตระกูล**
@@ -40,7 +41,7 @@ py -m pip install -r requirements.txt
 py app.py
 ```
 
-เปิดเบราว์เซอร์ที่ `http://127.0.0.1:5000/` แล้ว:
+เปิดเบราว์เซอร์ที่ <http://127.0.0.1:5000/> แล้ว:
 
 1. เลือก **ชนิด FET** (`JFET`, `d-MOSFET`, `e-MOSFET`) และ **วงจรไบอัส**
    (`Fixed`, `Self`, `Divider`, `Feedback` — เฉพาะปุ่มที่รองรับต่อชนิดอุปกรณ์)
