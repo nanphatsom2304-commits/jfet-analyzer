@@ -113,6 +113,21 @@
           <button id="submit-btn" type="submit" class="primary">คำนวณ / Calculate</button>
           <button id="load-preset" type="button" class="secondary">โหลดค่าตัวอย่าง EE02</button>
         </div>
+
+        <div class="case-picker" id="case-picker" role="group" aria-label="เลือกค่าตัวอย่าง EE01–EE09">
+          <p class="case-picker-title">หรือกดเลือกกรณีศึกษา EE01–EE09 (โหลดค่าและคำนวณทันที)</p>
+          <div class="case-grid">
+            <button type="button" class="case-btn" data-case="EE01" aria-pressed="false">EE01<small>JFET Fixed</small></button>
+            <button type="button" class="case-btn" data-case="EE02" aria-pressed="false">EE02<small>JFET Self</small></button>
+            <button type="button" class="case-btn" data-case="EE03" aria-pressed="false">EE03<small>JFET Divider</small></button>
+            <button type="button" class="case-btn" data-case="EE04" aria-pressed="false">EE04<small>d-MOSFET Fixed</small></button>
+            <button type="button" class="case-btn" data-case="EE05" aria-pressed="false">EE05<small>d-MOSFET Self</small></button>
+            <button type="button" class="case-btn" data-case="EE06" aria-pressed="false">EE06<small>d-MOSFET Divider</small></button>
+            <button type="button" class="case-btn" data-case="EE07" aria-pressed="false">EE07<small>e-MOSFET Fixed</small></button>
+            <button type="button" class="case-btn" data-case="EE08" aria-pressed="false">EE08<small>e-MOSFET Divider</small></button>
+            <button type="button" class="case-btn" data-case="EE09" aria-pressed="false">EE09<small>e-MOSFET Feedback</small></button>
+          </div>
+        </div>
       </form>
     </section>
 

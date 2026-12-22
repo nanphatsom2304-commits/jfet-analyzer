@@ -139,4 +139,4 @@ Error: `{ "ok": false, "errors": {field: "ข้อความไทย"}, "mes
 - Model Limits: EE02 ลด VDD → VDS ไม่ผ่าน Saturation → `region_fail` + warning; EE07 VG < VT → `cutoff`; JFET VG > 0 → `model_limit`
 - ภาพหน้าจอ EE01–EE09 + sensitivity + model limits จากหน้าเว็บจริงใน `outputs/lab06/`
 - `docs/lab06_validation.md` ตามหัวข้อ Coverage / Equation Consistency / Graphical Q-point / Sensitivity / Model Limits
-- ผลทดสอบจริง: `py -m unittest discover -s tests -t . -v` → `Ran 126 tests ... OK`
+- ผลทดสอบจริง: `py -m unittest discover -s tests -t . -v` → `Ran 127 tests ... OK`

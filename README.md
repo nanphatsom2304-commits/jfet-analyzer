@@ -48,8 +48,9 @@ py app.py
    (`Fixed`, `Self`, `Divider`, `Feedback` — เฉพาะปุ่มที่รองรับต่อชนิดอุปกรณ์)
 2. ฟิลด์อินพุตจะเปลี่ยนตามชนิด FET/รูปแบบไบอัสโดยอัตโนมัติ
    (เช่น `IDSS`/`VP` สำหรับ JFET/d-MOSFET, `VT`/`K` สำหรับ e-MOSFET)
-3. กด **โหลดค่าตัวอย่าง EE0x** เพื่อเติมค่าอ้างอิงของกรณีที่เลือก หรือแก้ค่าเองได้
-   หน้าเว็บจะคำนวณใหม่ให้อัตโนมัติ (debounced) และเมื่อกด **คำนวณ / Calculate**
+3. กดปุ่ม **EE01–EE09** ด้านล่างปุ่มคำนวณ เพื่อโหลดค่าและคำนวณกรณีนั้นทันที
+   หรือกด **โหลดค่าตัวอย่าง EE0x** ตามชนิด FET/วงจรที่เลือกอยู่ก็ได้
+   และยังแก้ค่าช่องกรอกเองได้ตามปกติ หน้าเว็บจะคำนวณใหม่ให้อัตโนมัติ (debounced) และเมื่อกด **คำนวณ / Calculate**
 4. ดูผลลัพธ์: badge Operating Status, warnings, ตาราง Inputs / Q-Point / Node Voltages,
    คำอธิบายสมการทีละขั้น, **Schematic SVG** และกราฟ 2 รูปที่อัปเดตตามค่าใหม่
 
@@ -248,7 +249,7 @@ jfet-analyzer/
 │   ├── test_fet_analysis.py # 32 tests — EE01–EE09, sensitivity, model limits
 │   ├── test_fet_plot.py    # 8 tests — กราฟ/PNG/Q marker/annotation
 │   ├── test_schematic.py   # 9 tests — SVG symbols/wiring/escaping
-│   └── test_lab6_web.py    # 17 tests — /api/analyze, graph/schematic routes, validation
+│   └── test_lab6_web.py    # 18 tests — /api/analyze, graph/schematic routes, validation, EE case buttons
 ├── docs/
 │   ├── ideas.md            # Before AI + AI Review (Lab 05)
 │   ├── design.md           # Requirements, contract, data flow (Lab 05)
@@ -269,7 +270,7 @@ jfet-analyzer/
 py -m unittest discover -s tests -t . -v
 ```
 
-ผลที่คาดหวัง: `Ran 126 tests ... OK` (Lab 05 60 + Lab 06 66)
+ผลที่คาดหวัง: `Ran 127 tests ... OK` (Lab 05 60 + Lab 06 67)
 
 ## เอกสารประกอบ
 

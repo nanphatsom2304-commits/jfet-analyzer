@@ -163,6 +163,61 @@ body {
   background: #e7f1f9;
 }
 
+.case-picker {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e6eef5;
+}
+
+.case-picker-title {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.case-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid #b9cbdb;
+  border-radius: 6px;
+  background: #f3f8fc;
+  color: #175176;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.case-btn small {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.case-btn:hover {
+  background: #e7f1f9;
+}
+
+.case-btn.is-active {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.case-btn.is-active small {
+  color: #dbeaf5;
+}
+
 .form-errors {
   margin: 0 0 10px;
   padding: 10px 12px;

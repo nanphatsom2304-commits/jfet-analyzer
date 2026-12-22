@@ -1,6 +1,7 @@
 """Flask API and page tests for the Lab 06 FET Bias Analyzer."""
 
 import copy
+import re
 import unittest
 
 from app import app
@@ -40,6 +41,45 @@ class Lab6PageTest(unittest.TestCase):
         self.assertIn("/static/app.js", html)
         self.assertNotIn("http://", html)
         self.assertNotIn("https://", html)
+
+    def test_index_has_nine_clickable_case_buttons_after_actions(self) -> None:
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+
+        self.assertIn('id="case-picker"', html)
+        self.assertLess(
+            html.index('class="actions"'),
+            html.index('id="case-picker"'),
+            "case buttons must follow the Calculate/preset actions",
+        )
+        buttons = {}
+        for match in re.finditer(r"<button([^>]*)>(.*?)</button>", html, re.S):
+            attrs, inner = match.groups()
+            case_match = re.search(r'data-case="(EE\d\d)"', attrs)
+            if not case_match:
+                continue
+            case_id = case_match.group(1)
+            self.assertIn('type="button"', attrs, case_id)
+            self.assertIn('class="case-btn"', attrs, case_id)
+            self.assertIn('aria-pressed="false"', attrs, case_id)
+            label = " ".join(re.sub(r"<[^>]+>", " ", inner).split())
+            buttons[case_id] = label
+
+        expected_order = [f"EE0{i}" for i in range(1, 10)]
+        self.assertEqual(list(buttons), expected_order)
+        expected_labels = {
+            "EE01": "EE01 JFET Fixed",
+            "EE02": "EE02 JFET Self",
+            "EE03": "EE03 JFET Divider",
+            "EE04": "EE04 d-MOSFET Fixed",
+            "EE05": "EE05 d-MOSFET Self",
+            "EE06": "EE06 d-MOSFET Divider",
+            "EE07": "EE07 e-MOSFET Fixed",
+            "EE08": "EE08 e-MOSFET Divider",
+            "EE09": "EE09 e-MOSFET Feedback",
+        }
+        self.assertEqual(buttons, expected_labels)
 
 
 class AnalyzeApiTest(unittest.TestCase):

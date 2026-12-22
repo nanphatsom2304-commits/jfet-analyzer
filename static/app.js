@@ -14,6 +14,7 @@ const explanation = document.getElementById("explanation");
 const schematicImage = document.getElementById("schematic");
 const transferImage = document.getElementById("transfer-plot");
 const loadlineImage = document.getElementById("loadline-plot");
+const caseButtons = document.querySelectorAll(".case-btn");
 
 const SUPPORTED_BIASES = {
   jfet: ["fixed", "self", "divider"],
@@ -377,8 +378,16 @@ async function runAnalyze() {
   }
 }
 
-function loadPreset() {
-  const preset = PRESETS[currentCaseRef()];
+function setActiveCase(caseRef) {
+  caseButtons.forEach((button) => {
+    const active = button.dataset.case === caseRef;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function applyCase(caseRef) {
+  const preset = PRESETS[caseRef];
   if (!preset) {
     return;
   }
@@ -396,15 +405,21 @@ function loadPreset() {
   });
   updateFormVisibility();
   updatePresetLabel();
+  setActiveCase(caseRef);
   clearTimeout(debounceTimer);
   requestSeq += 1;
   runAnalyze();
+}
+
+function loadPreset() {
+  applyCase(currentCaseRef());
 }
 
 function initializeForm() {
   updateBiasOptions();
   updateFormVisibility();
   updatePresetLabel();
+  setActiveCase(currentCaseRef());
   runAnalyze();
 }
 
@@ -416,6 +431,7 @@ form.addEventListener("submit", (event) => {
 });
 
 form.addEventListener("change", (event) => {
+  setActiveCase(null);
   if (event.target.id === "device" || event.target.id === "bias") {
     updateBiasOptions();
     updateFormVisibility();
@@ -425,6 +441,7 @@ form.addEventListener("change", (event) => {
 });
 
 form.addEventListener("input", (event) => {
+  setActiveCase(null);
   if (event.target.id !== "device" && event.target.id !== "bias") {
     scheduleAnalyze();
   }
@@ -433,5 +450,9 @@ form.addEventListener("input", (event) => {
 if (loadPresetBtn) {
   loadPresetBtn.addEventListener("click", loadPreset);
 }
+
+caseButtons.forEach((button) => {
+  button.addEventListener("click", () => applyCase(button.dataset.case));
+});
 
 initializeForm();
