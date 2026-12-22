@@ -1,7 +1,8 @@
 # jfet-analyzer
 
-**เว็บแอป (รันบนเครื่อง):** <http://127.0.0.1:5000/> — เปิดหลังรัน `py app.py`
+**เว็บแอป (ออนไลน์):** <https://jfet-analyzer.vercel.app/>
 **Repository:** <https://github.com/nanphatsom2304-commits/jfet-analyzer>
+**รันบนเครื่อง (Lab 06):** <http://127.0.0.1:5000/> — เปิดหลังรัน `py app.py`
 
 เครื่องมือ Python + Flask สำหรับวิเคราะห์ **DC Q-point ของ N-channel FET 3 ตระกูล**
 (JFET, d-MOSFET, e-MOSFET) ผ่านวงจรไบอัส **EE01–EE09** พร้อมกราฟ
